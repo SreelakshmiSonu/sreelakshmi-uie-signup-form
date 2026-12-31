@@ -1,1 +1,46 @@
-<p>signup-form works!</p>
+<form class="card" [formGroup]="form" (ngSubmit)="onSubmit()" novalidate>
+  <h1>Sign up for updates</h1>
+
+  <div class="field">
+    <label for="firstName">First name</label>
+    <input id="firstName" type="text" formControlName="firstName" autocomplete="given-name"
+      [attr.aria-invalid]="showError('firstName')"
+      [attr.aria-describedby]="showError('firstName') ? 'firstName-error' : null" />
+    @if (showError('firstName')) {
+      <p class="error" id="firstName-error">Enter your first name</p>
+    }
+  </div>
+
+  <div class="field">
+    <label for="lastName">Last name</label>
+    <input id="lastName" type="text" formControlName="lastName" autocomplete="family-name"
+      [attr.aria-invalid]="showError('lastName')"
+      [attr.aria-describedby]="showError('lastName') ? 'lastName-error' : null" />
+    @if (showError('lastName')) {
+      <p class="error" id="lastName-error">Enter your last name</p>
+    }
+  </div>
+
+  <div class="field">
+    <label for="email">Email address</label>
+    <input id="email" type="email" formControlName="email" autocomplete="email"
+      [attr.aria-invalid]="showError('email')"
+      [attr.aria-describedby]="showError('email') ? 'email-error' : null" />
+    @if (showError('email')) {
+      <p class="error" id="email-error">Enter a valid email address</p>
+    }
+  </div>
+
+  <div class="field field--check">
+    <input id="marketingConsent" type="checkbox" formControlName="marketingConsent"
+      [attr.aria-invalid]="showError('marketingConsent')"
+      [attr.aria-describedby]="showError('marketingConsent') ? 'consent-error' : null" />
+    <label for="marketingConsent">I agree to receive marketing emails about your products</label>
+    @if (showError('marketingConsent')) {
+      <p class="error" id="consent-error">Tick the box to sign up for marketing emails</p>
+    }
+  </div>
+
+  <button type="submit">Sign up</button>
+  <!-- <p role="status">{{ message() }}</p> -->
+</form>
