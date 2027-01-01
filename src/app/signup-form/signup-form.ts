@@ -1,11 +1,18 @@
-import { Component, DestroyRef, ElementRef, inject, signal, afterNextRender, computed, Injector } from '@angular/core';
+import { afterNextRender, Component, computed, DestroyRef, ElementRef, inject, Injector, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { finalize, timeout } from 'rxjs';
+import { timeout } from 'rxjs';
 import { SignupService } from './signup.service';
 
 const nameRules = [Validators.required, Validators.pattern(/.*\S.*/), Validators.maxLength(50)];
 const emailPattern = /^\s*[^\s@]+@[^\s@]+\.[^\s@]+\s*$/;
+
+const messages = {
+  idle: '',
+  submitting: 'Signing up…',
+  success: 'Thanks, you’re signed up.',
+  error: 'Sorry, we couldn’t sign you up. Please try again.',
+};
 
 @Component({
   selector: 'app-signup-form',
@@ -14,7 +21,7 @@ const emailPattern = /^\s*[^\s@]+@[^\s@]+\.[^\s@]+\s*$/;
   styleUrl: './signup-form.scss',
 })
 export class SignupForm {
- private readonly service = inject(SignupService);
+  private readonly service = inject(SignupService);
   private readonly host: ElementRef<HTMLElement> = inject(ElementRef);
   private readonly destroyRef = inject(DestroyRef);
   private readonly injector = inject(Injector);
@@ -31,36 +38,31 @@ export class SignupForm {
       validators: Validators.requiredTrue,
     }),
   });
-  readonly status = signal<'idle' | 'submitting' | 'success' | 'error'>('idle');
-  readonly submitted = signal(false);
-  readonly message = computed(() => ({
-    idle: '',
-    submitting: 'Signing up…',
-    success: 'Thanks, you’re signed up.',
-    error: 'Sorry, we couldn’t sign you up. Please try again.',
-  }[this.status()]));
+
+  readonly status = signal<keyof typeof messages>('idle');
+  readonly message = computed(() => messages[this.status()]);
 
   showError(name: keyof typeof this.form.controls): boolean {
     const control = this.form.controls[name];
-    return control.invalid && (control.touched || this.submitted());
+    return control.invalid && control.touched;
   }
 
   onSubmit(): void {
     if (this.status() === 'submitting') return;
-    this.submitted.set(true);
 
     if (this.form.invalid) {
-      const first = Object.entries(this.form.controls).find(([, c]) => c.invalid);
+      this.form.markAllAsTouched();
+      this.status.set('idle');
       afterNextRender(
-        () => this.host.nativeElement.querySelector<HTMLElement>(`#${first?.[0]}`)?.focus(),
+        () => this.host.nativeElement.querySelector<HTMLElement>('input.ng-invalid')?.focus(),
         { injector: this.injector },
       );
       return;
     }
 
     const { firstName, lastName, email, marketingConsent } = this.form.getRawValue();
-
     this.status.set('submitting');
+
     this.service
       .submit({
         firstName: firstName.trim(),
@@ -68,11 +70,7 @@ export class SignupForm {
         email: email.trim(),
         marketingConsent,
       })
-      .pipe(
-        timeout(10_000),
-        takeUntilDestroyed(this.destroyRef),
-        finalize(() => this.submitted.set(false)),
-      )
+      .pipe(timeout(10_000), takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: () => {
           this.form.reset();
