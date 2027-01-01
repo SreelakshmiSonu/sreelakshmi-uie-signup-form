@@ -1,4 +1,4 @@
-import { Component, DestroyRef, ElementRef, inject, signal } from '@angular/core';
+import { Component, DestroyRef, ElementRef, inject, signal, afterNextRender, computed, Injector } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { finalize, timeout } from 'rxjs';
@@ -17,6 +17,7 @@ export class SignupForm {
  private readonly service = inject(SignupService);
   private readonly host: ElementRef<HTMLElement> = inject(ElementRef);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly injector = inject(Injector);
 
   readonly form = new FormGroup({
     firstName: new FormControl('', { nonNullable: true, validators: nameRules }),
@@ -32,6 +33,12 @@ export class SignupForm {
   });
   readonly status = signal<'idle' | 'submitting' | 'success' | 'error'>('idle');
   readonly submitted = signal(false);
+  readonly message = computed(() => ({
+    idle: '',
+    submitting: 'Signing up…',
+    success: 'Thanks, you’re signed up.',
+    error: 'Sorry, we couldn’t sign you up. Please try again.',
+  }[this.status()]));
 
   showError(name: keyof typeof this.form.controls): boolean {
     const control = this.form.controls[name];
@@ -44,7 +51,10 @@ export class SignupForm {
 
     if (this.form.invalid) {
       const first = Object.entries(this.form.controls).find(([, c]) => c.invalid);
-      this.host.nativeElement.querySelector<HTMLElement>(`#${first?.[0]}`)?.focus();
+      afterNextRender(
+        () => this.host.nativeElement.querySelector<HTMLElement>(`#${first?.[0]}`)?.focus(),
+        { injector: this.injector },
+      );
       return;
     }
 

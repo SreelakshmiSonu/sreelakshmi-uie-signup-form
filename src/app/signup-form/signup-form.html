@@ -7,7 +7,11 @@
       [attr.aria-invalid]="showError('firstName')"
       [attr.aria-describedby]="showError('firstName') ? 'firstName-error' : null" />
     @if (showError('firstName')) {
-      <p class="error" id="firstName-error">Enter your first name</p>
+      <p class="error" id="firstName-error">
+        {{ form.controls.firstName.hasError('maxlength')
+        ? 'First name must be 50 characters or fewer'
+        : 'Enter your first name' }}
+        </p>
     }
   </div>
 
@@ -17,7 +21,11 @@
       [attr.aria-invalid]="showError('lastName')"
       [attr.aria-describedby]="showError('lastName') ? 'lastName-error' : null" />
     @if (showError('lastName')) {
-      <p class="error" id="lastName-error">Enter your last name</p>
+      <p class="error" id="lastName-error">
+    {{ form.controls.lastName.hasError('maxlength')
+        ? 'Last name must be 50 characters or fewer'
+        : 'Enter your last name' }}
+    </p>
     }
   </div>
 
@@ -27,11 +35,11 @@
       [attr.aria-invalid]="showError('email')"
       [attr.aria-describedby]="showError('email') ? 'email-error' : null" />
     @if (showError('email')) {
-      <p class="error" id="email-error">Enter a valid email address</p>
+      <p class="error" id="email-error">Enter an email address, like name@example.com</p>
     }
   </div>
 
-  <div class="field field--check">
+  <div class="field field-check">
     <input id="marketingConsent" type="checkbox" formControlName="marketingConsent"
       [attr.aria-invalid]="showError('marketingConsent')"
       [attr.aria-describedby]="showError('marketingConsent') ? 'consent-error' : null" />
@@ -41,6 +49,8 @@
     }
   </div>
 
-  <button type="submit">Sign up</button>
-  <!-- <p role="status">{{ message() }}</p> -->
+  <button type="submit" [attr.aria-disabled]="status() === 'submitting'">
+        {{ status() === 'submitting' ? 'Signing up…' : 'Sign up' }}
+  </button>
+  <p class="status" role="status">{{ message() }}</p>
 </form>
