@@ -195,12 +195,4 @@ describe('SignupForm', () => {
     pendingRequest.complete();
   });
 
-  // 12. Start again
-  it('should return to idle status when startAgain is called', () => {
-    component.status.set('success');
-
-    component.startAgain();
-
-    expect(component.status()).toBe('idle');
-  });
 });

@@ -20,6 +20,7 @@ const messages = {
   templateUrl: './signup-form.html',
   styleUrl: './signup-form.scss',
 })
+
 export class SignupForm {
   private readonly service = inject(SignupService);
   private readonly host: ElementRef<HTMLElement> = inject(ElementRef);
@@ -78,9 +79,5 @@ export class SignupForm {
         },
         error: () => this.status.set('error'),
       });
-  }
-
-  startAgain(): void {
-    this.status.set('idle');
   }
 }
